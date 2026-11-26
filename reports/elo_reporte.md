@@ -1,6 +1,6 @@
 # Elo: reporte
 
-Generado: 2026-11-18T02:48:55
+Generado: 2026-11-25T18:48:58
 
 ## Parámetros elegidos
 
@@ -34,53 +34,56 @@ Las temporadas 2024–2025 no se evalúan aquí a propósito.
 
 | # | Equipo | Elo |
 |---|---|---|
-| 1 | BUF | 1700 |
-| 2 | JAX | 1649 |
-| 3 | DEN | 1642 |
-| 4 | SF | 1642 |
-| 5 | SEA | 1642 |
-| 6 | CHI | 1625 |
-| 7 | DET | 1620 |
-| 8 | MIN | 1620 |
-| 9 | LA | 1617 |
-| 10 | CIN | 1610 |
-| 11 | KC | 1584 |
-| 12 | PIT | 1546 |
-| 13 | GB | 1541 |
+| 1 | BUF | 1705 |
+| 2 | SF | 1672 |
+| 3 | DEN | 1650 |
+| 4 | SEA | 1642 |
+| 5 | DET | 1632 |
+| 6 | CHI | 1631 |
+| 7 | JAX | 1622 |
+| 8 | LA | 1617 |
+| 9 | KC | 1595 |
+| 10 | CIN | 1594 |
+| 11 | MIN | 1590 |
+| 12 | GB | 1541 |
+| 13 | HOU | 1536 |
 | 14 | NE | 1532 |
-| 15 | HOU | 1520 |
-| 16 | TB | 1489 |
-| 17 | NYG | 1462 |
-| 18 | CLE | 1455 |
-| 19 | BAL | 1451 |
-| 20 | DAL | 1450 |
-| 21 | WAS | 1442 |
-| 22 | CAR | 1438 |
+| 15 | PIT | 1528 |
+| 16 | NYG | 1488 |
+| 17 | TB | 1477 |
+| 18 | DAL | 1463 |
+| 19 | WAS | 1458 |
+| 20 | CLE | 1455 |
+| 21 | CAR | 1448 |
+| 22 | BAL | 1441 |
 | 23 | ATL | 1415 |
-| 24 | NO | 1398 |
-| 25 | LV | 1394 |
-| 26 | IND | 1393 |
-| 27 | PHI | 1392 |
-| 28 | LAC | 1390 |
-| 29 | ARI | 1369 |
-| 30 | MIA | 1354 |
-| 31 | NYJ | 1323 |
-| 32 | TEN | 1296 |
+| 24 | PHI | 1411 |
+| 25 | NO | 1392 |
+| 26 | LV | 1386 |
+| 27 | IND | 1377 |
+| 28 | LAC | 1370 |
+| 29 | ARI | 1358 |
+| 30 | MIA | 1349 |
+| 31 | NYJ | 1342 |
+| 32 | TEN | 1282 |
 
-## Picks por Elo: temporada 2026, semana 11
+## Picks por Elo: temporada 2026, semana 12
 
 | Visita | Local | Pick | Elo | Las Vegas (mismo equipo) |
 |---|---|---|---|---|
-| MIA | BUF | BUF | 90.7% | 89.9% |
-| LV | DEN | DEN | 84.8% | 82.2% |
-| NO | CHI | CHI | 83.1% | 83.2% |
-| ARI | KC | KC | 82.1% | 89.9% |
-| TEN | DAL | DAL | 76.4% | 76.0% |
-| TB | DET | DET | 74.0% | 74.4% |
-| IND | HOU | HOU | 73.5% | 84.7% |
-| JAX | NYG | JAX | 68.7% | 69.6% |
-| CIN | WAS | CIN | 66.3% | 71.8% |
-| NYJ | LAC | LAC | 66.2% | 62.2% |
-| PIT | PHI | PIT | 64.6% | 65.7% |
-| BAL | CAR | CAR | 55.3% | 56.3% |
-| MIN | SF | SF | 53.2% | 59.3% |
+| TEN | JAX | JAX | 90.4% | 88.6% |
+| NO | CIN | CIN | 81.1% | 81.0% |
+| ATL | MIN | MIN | 78.4% | 72.7% |
+| KC | BUF | BUF | 71.5% | 57.5% |
+| BAL | HOU | HOU | 69.6% | 73.7% |
+| GB | LA | LA | 67.4% | 55.5% |
+| LV | CLE | CLE | 66.5% | 68.1% |
+| NE | LAC | NE | 65.5% | 51.4% |
+| PHI | DAL | DAL | 64.3% | 79.5% |
+| SEA | SF | SF | 61.4% | 57.1% |
+| CAR | TB | TB | 61.3% | 58.8% |
+| DEN | PIT | DEN | 60.2% | 64.3% |
+| NYG | IND | NYG | 58.7% | 73.4% |
+| NYJ | MIA | MIA | 58.1% | 35.4% |
+| CHI | DET | DET | 57.2% | 47.8% |
+| WAS | ARI | WAS | 57.0% | 73.2% |
