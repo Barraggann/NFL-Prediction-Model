@@ -1,20 +1,26 @@
 """Pruebas de la Fase 6: picks semanales y su calificación."""
 
-from datetime import date, timedelta
+from datetime import date, datetime, timedelta, timezone
+from zoneinfo import ZoneInfo
 
 import numpy as np
 
 from nfl_model.features import VARIABLES
 from nfl_model.predict import (
+    ZONA_NFL,
     agregar_al_registro,
     elegir_semana,
     generar_picks,
+    kickoff,
+    kickoffs_de,
     leer_registro,
     reporte_semana,
 )
 from nfl_model.track import calificar, comparar_con_vegas, escribir_historial, por_rango
 
 HOY = date(2026, 11, 11)
+# Hora del centro, para probar que la comparación respeta las zonas horarias.
+ZONA_CENTRO = ZoneInfo("America/Chicago")
 CONFIG = {"tipo": "logistica", "C": 0.1, "calibrar": False}
 
 
@@ -74,6 +80,41 @@ def test_no_genera_picks_de_partidos_que_ya_empezaron():
     filas = _filas_falsas()
     assert generar_picks(filas, CONFIG, 2026, 10, date(2026, 11, 16)) == []
     assert generar_picks(filas, CONFIG, 2025, 3, HOY) == []
+
+
+def test_kickoff_en_hora_del_este():
+    # KC en LA, semana 13 de 2026: 20:15 del este = 19:15 del centro = 01:15 UTC.
+    inicio = kickoff(date(2026, 12, 3), "20:15")
+    assert inicio.tzinfo == ZONA_NFL
+    assert inicio.astimezone(timezone.utc) == datetime(2026, 12, 4, 1, 15, tzinfo=timezone.utc)
+    # Sin hora conocida: inicio del día (prudente).
+    assert kickoff(date(2026, 12, 3), None).hour == 0
+
+
+def test_kickoffs_de_datos_viejos_sin_gametime():
+    assert kickoffs_de([{"game_id": "g", "gameday": date(2026, 12, 3)}]) == {}
+    con_hora = kickoffs_de([{"game_id": "g", "gameday": date(2026, 12, 3), "gametime": "13:00"}])
+    assert con_hora["g"].hour == 13
+
+
+def test_partido_de_hoy_ya_empezado_no_lleva_pick():
+    filas = _filas_falsas()
+    dia = date(2026, 11, 15)  # día de los partidos de la semana 10
+    kickoffs = {f"2026_10_{i}": kickoff(dia, "13:00") for i in range(4)}
+    kickoffs["2026_10_3"] = kickoff(dia, "20:15")  # el partido de la noche
+
+    # 12:00 del este: ninguno ha empezado.
+    antes = datetime(2026, 11, 15, 12, 0, tzinfo=ZONA_NFL)
+    assert len(generar_picks(filas, CONFIG, 2026, 10, dia, ahora=antes, kickoffs=kickoffs)) == 4
+
+    # 14:00 del este (13:00 del centro): solo queda el de la noche.
+    durante = datetime(2026, 11, 15, 13, 0, tzinfo=ZONA_CENTRO)
+    picks = generar_picks(filas, CONFIG, 2026, 10, dia, ahora=durante, kickoffs=kickoffs)
+    assert [p["game_id"] for p in picks] == ["2026_10_3"]
+
+    # Justo a la hora del kickoff ya no cuenta.
+    exacto = kickoff(dia, "20:15")
+    assert generar_picks(filas, CONFIG, 2026, 10, dia, ahora=exacto, kickoffs=kickoffs) == []
 
 
 def test_el_registro_solo_agrega_y_nunca_reescribe(tmp_path):

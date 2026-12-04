@@ -43,6 +43,7 @@ COLUMNAS_PARTIDO = [
     "game_type",
     "week",
     "gameday",
+    "gametime",  # hora del kickoff, "HH:MM" en hora del este (la usa predict)
     "home_team",
     "away_team",
     "home_score",

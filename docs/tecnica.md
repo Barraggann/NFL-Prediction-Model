@@ -419,9 +419,10 @@ sequenceDiagram
 
 1. Actualiza datos y recalcula Elo y variables (`--sin-actualizar` lo omite).
 2. Elige la próxima semana con partidos pendientes (o `--semana`, `--temporada`).
-3. Entrena con todos los partidos anteriores al primer kickoff de esa semana y predice.
-4. **Registro de solo-agregar:** escribe en `picks/picks_log.csv` únicamente partidos cuyo `game_id` no esté ya. Un pick registrado nunca se reescribe, aunque el modelo cambie de opinión. **Por qué:** honestidad del historial; nadie puede ajustar picks después de ver resultados.
-5. Escribe `reports/semana_<temporada>_<NN>.md`: tabla ordenada por confianza, picks ≥ 70%, desacuerdos con Las Vegas, y el duelo más desigual de cada partido (contexto, no entrada del modelo).
+3. Descarta los partidos que ya empezaron: compara la hora actual (con zona horaria) contra el kickoff, que nflverse da en `gametime` (hora del este) y se guarda en `games.parquet`. Un partido sin hora conocida cuenta desde el inicio de su día, para no arriesgar un pick ya empezado. Los descartados se avisan en pantalla.
+4. Entrena con todos los partidos anteriores al primer kickoff de esa semana y predice.
+5. **Registro de solo-agregar:** escribe en `picks/picks_log.csv` únicamente partidos cuyo `game_id` no esté ya. Un pick registrado nunca se reescribe, aunque el modelo cambie de opinión. **Por qué:** honestidad del historial; nadie puede ajustar picks después de ver resultados.
+6. Escribe `reports/semana_<temporada>_<NN>.md`: tabla ordenada por confianza, picks ≥ 70%, desacuerdos con Las Vegas, y el duelo más desigual de cada partido (contexto, no entrada del modelo).
 
 Columnas del registro: `generado, temporada, semana, game_id, gameday, visita, local, pick, p_pick, p_home_modelo, p_home_vegas, p_home_elo, qb_anunciado`.
 
@@ -551,7 +552,7 @@ Para reconstruir todo desde cero: `ingest → elo → features → train → bac
 
 ### Pruebas
 
-`pytest` (81 pruebas, todas pasan; 80 funciones `test_`, una parametrizada) cubre: limpieza y abreviaturas, fórmulas de Elo y moneyline, anti-fuga de variables, selección y calibración, walk-forward (que nunca entrene con fechas ≥ corte), registro de solo-agregar, calificación, perfiles, imágenes y el experimento de cruces.
+`pytest` (84 pruebas, todas pasan; 83 funciones `test_`, una parametrizada) cubre: limpieza y abreviaturas, fórmulas de Elo y moneyline, anti-fuga de variables, selección y calibración, walk-forward (que nunca entrene con fechas ≥ corte), que no se registren picks de partidos ya empezados (hora del kickoff con zona horaria), registro de solo-agregar, calificación, perfiles, imágenes y el experimento de cruces.
 
 ## 15. Trabajo futuro
 

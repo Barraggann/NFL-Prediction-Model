@@ -21,6 +21,7 @@ import csv
 import json
 from datetime import date, datetime
 from pathlib import Path
+from zoneinfo import ZoneInfo
 
 from . import DATA_PROCESSED, PICKS_DIR, REPORTS_DIR
 from .features import VARIABLES
@@ -34,6 +35,25 @@ COLUMNAS_REGISTRO = [
 ]
 PRIMERA_ENTRENAMIENTO = 2006
 AVISO = "Experimento de ciencia de datos. No es consejo de apuestas."
+# nflverse da la hora del kickoff (gametime) en hora del este de EE. UU.
+ZONA_NFL = ZoneInfo("America/New_York")
+
+
+def kickoff(gameday: date, gametime: str | None) -> datetime:
+    """Inicio del partido, con zona horaria.
+
+    Sin hora conocida se usa el inicio del día: es la opción prudente, porque
+    deja fuera los partidos de hoy en vez de arriesgar un pick ya empezado.
+    """
+    hora, minuto = (int(x) for x in gametime.split(":")) if gametime else (0, 0)
+    return datetime(gameday.year, gameday.month, gameday.day, hora, minuto, tzinfo=ZONA_NFL)
+
+
+def kickoffs_de(partidos: list[dict]) -> dict[str, datetime]:
+    """game_id -> kickoff. Vacío si games.parquet es anterior a la columna gametime."""
+    if not partidos or "gametime" not in partidos[0]:
+        return {}
+    return {p["game_id"]: kickoff(p["gameday"], p["gametime"]) for p in partidos}
 
 
 def actualizar_datos() -> None:
@@ -54,6 +74,12 @@ def elegir_semana(filas: list[dict], hoy: date) -> tuple[int, int] | None:
     return primero["season"], primero["week"]
 
 
+def ya_empezo(game_id: str, ahora: datetime | None, kickoffs: dict[str, datetime]) -> bool:
+    """True si se sabe la hora del partido y ya pasó."""
+    inicio = kickoffs.get(game_id)
+    return ahora is not None and inicio is not None and inicio <= ahora
+
+
 def generar_picks(
     filas: list[dict],
     config: dict,
@@ -61,8 +87,15 @@ def generar_picks(
     semana: int,
     hoy: date,
     qb_anunciado: dict[str, bool] | None = None,
+    ahora: datetime | None = None,
+    kickoffs: dict[str, datetime] | None = None,
 ) -> list[dict]:
-    """Picks de los partidos de esa semana que todavía no se juegan."""
+    """Picks de los partidos de esa semana que todavía no empiezan.
+
+    Con `ahora` (con zona horaria) y `kickoffs`, un partido de hoy cuenta solo
+    si su kickoff es posterior a `ahora`. Sin ellos se compara solo la fecha.
+    """
+    kickoffs = kickoffs or {}
     objetivo = [
         f
         for f in filas
@@ -70,6 +103,7 @@ def generar_picks(
         and f["week"] == semana
         and not f["played"]
         and f["gameday"] >= hoy
+        and not ya_empezo(f["game_id"], ahora, kickoffs)
         and all(f[v] is not None for v in VARIABLES)
     ]
     if not objetivo:
@@ -250,7 +284,22 @@ def main() -> None:
     }
     config = json.loads((DATA_PROCESSED / "model_config.json").read_text("utf-8"))
 
-    picks = generar_picks(filas, config, temporada, semana, hoy, qb_anunciado)
+    ahora = datetime.now().astimezone()
+    kickoffs = kickoffs_de(partidos)
+    if not kickoffs:
+        print("  Aviso: games.parquet no trae la hora del kickoff; se compara solo la fecha.")
+        print("  Corre python -m nfl_model.ingest (o predict sin --sin-actualizar).")
+    empezados = [
+        p for p in partidos
+        if p["season"] == temporada and p["week"] == semana and not p["played"]
+        and p["gameday"] >= hoy and ya_empezo(p["game_id"], ahora, kickoffs)
+    ]
+    for p in empezados:
+        print(f"  {p['away_team']} en {p['home_team']} ya empezó: no se registra pick.")
+
+    picks = generar_picks(
+        filas, config, temporada, semana, hoy, qb_anunciado, ahora=ahora, kickoffs=kickoffs
+    )
     if not picks:
         print(f"Temporada {temporada}, semana {semana}: no quedan partidos por jugarse.")
     nuevos = agregar_al_registro(picks)
